@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<section th:fragment="day(isAdminView)" class="day-view">
+  <header class="day-heading">
+    <div>
+      <p class="day-eyebrow" th:text="${#temporals.format(today, 'EEEE · yyyy')}">Monday · 2026</p>
+      <h1 th:text="${#temporals.format(today, 'd MMMM')}">26 December</h1>
+    </div>
+    <div class="day-count">
+      <strong th:text="${#lists.size(todayAppointments)}">0</strong>
+      <span>appointments today</span>
+    </div>
+  </header>
+
+  <div class="day-grid">
+    <section class="timeline-panel" aria-label="Appointments from 7:00 to 18:00">
+      <div class="tl-body">
+        <div class="tl-hour" th:each="hour : ${#numbers.sequence(7, 18)}"
+             th:style="|top: ${(hour - 7) * 60}px|">
+          <span class="tl-hour-label" th:text="|${hour}:00|">7:00</span>
+        </div>
+
+        <article th:each="a : ${todayAppointments}"
+                 class="tl-event"
+                 th:classappend="${a.status == 'COMPLETED'} ? ' completed' : ''"
+                 th:style="|top: ${(#temporals.hour(a.appointmentTime) - 7) * 60 + #temporals.minute(a.appointmentTime)}px|">
+          <span class="event-time" th:text="${#temporals.format(a.appointmentTime, 'HH:mm')}">09:00</span>
+          <strong th:text="${a.customer.name}">Customer</strong>
+          <span class="event-service" th:text="${a.serviceName}">Service</span>
+        </article>
+
+        <p class="timeline-empty" th:if="${#lists.isEmpty(todayAppointments)}">Nothing booked today.</p>
+      </div>
+    </section>
+
+    <aside class="day-aside">
+      <section class="day-panel sales-panel" th:if="${isAdminView}">
+        <h2>Sales today</h2>
+        <p class="sales-total" th:text="${'KSh ' + #numbers.formatDecimal(salesToday, 1, 'COMMA', 2, 'POINT')}">KSh 0.00</p>
+      </section>
+
+      <section class="day-panel">
+        <div class="panel-heading">
+          <h2>Queue</h2>
+          <span class="panel-count" th:text="${queued}">0</span>
+        </div>
+        <p class="panel-note" th:text="|${customerCount} customer records|">0 customer records</p>
+        <div class="order-list">
+          <article class="order-row" th:each="o : ${recentOrders}">
+            <div class="order-copy">
+              <strong th:text="${o.customer.name}">Customer</strong>
+              <span th:text="${o.description}">Item description</span>
+            </div>
+            <span class="status-badge" th:text="${o.status.label}">Queued</span>
+          </article>
+          <p class="empty-state" th:if="${#lists.isEmpty(recentOrders)}">No orders in the queue.</p>
+        </div>
+      </section>
+
+      <section class="day-panel">
+        <div class="panel-heading">
+          <h2>On hold</h2>
+          <span class="panel-count" th:text="${#lists.size(onHold)}">0</span>
+        </div>
+        <div class="order-list">
+          <article class="order-row" th:each="o : ${onHold}">
+            <div class="order-copy">
+              <strong th:text="${o.customer.name}">Customer</strong>
+              <span th:text="${o.description}">Item description</span>
+            </div>
+            <span class="status-badge on-hold" th:text="${o.status.label}">On hold</span>
+          </article>
+          <p class="empty-state" th:if="${#lists.isEmpty(onHold)}">Nothing is on hold.</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+</section>
+</body>
+</html>
