@@ -1,0 +1,41 @@
+databases:
+  - name: house-of-yameenah-db
+    databaseName: houseofyameenah
+    user: houseofyameenah
+    plan: free
+
+services:
+  - type: web
+    name: house-of-yameenah
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /login
+    autoDeploy: true
+    envVars:
+      - key: DB_ENGINE
+        value: postgresql
+      - key: DB_HOST
+        fromDatabase:
+          name: house-of-yameenah-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: house-of-yameenah-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: house-of-yameenah-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: house-of-yameenah-db
+          property: user
+      - key: DB_PASS
+        fromDatabase:
+          name: house-of-yameenah-db
+          property: password
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: STAFF_PASSWORD
+        sync: false
