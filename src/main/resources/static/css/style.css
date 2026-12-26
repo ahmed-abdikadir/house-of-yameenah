@@ -233,22 +233,85 @@ th { color: var(--stone); font-weight: 500; font-size: 13px; }
 .login-card h1 { font-size: 32px; margin-bottom: 18px; }
 .login-card form { text-align: left; }
 .login-card .btn { width: 100%; margin-top: 6px; }
+body.sidebar-mobile-open { overflow: hidden; }
 
 @media (max-width: 860px) {
-  .shell { flex-direction: column; }
-  .sidebar { width: 100%; height: auto; min-height: 74px; position: static; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; }
-  .sidebar-brand { min-height: 44px; flex: 0 0 auto; }
-  .sidebar .logo { width: 105px; }
-  .sidebar nav { flex-direction: row; align-items: center; }
-  .sidebar .logout { margin: 0 0 0 4px; }
-  .sidebar nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1; max-width: 540px; }
-  .sidebar .nav-group-label { grid-column: 1 / -1; padding-bottom: 2px; }
-  .sidebar .nav-group-spaced { margin-top: 5px; }
-  .sidebar-item { padding-top: 6px; padding-bottom: 6px; }
-  .sidebar.collapsed { width: 100%; min-height: 58px; height: 58px; padding: 6px 12px; }
-  .sidebar.collapsed .sidebar-brand { min-height: 42px; flex-direction: row; gap: 10px; }
-  .sidebar.collapsed .brand-mark { font-size: 24px; }
-  .sidebar.collapsed nav { display: flex; flex-direction: row; align-items: center; flex: 0 0 auto; }
+  .shell { flex-direction: row; }
+  .sidebar,
+  .sidebar.collapsed {
+    width: 64px;
+    min-width: 64px;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    position: sticky;
+    top: 0;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 6px;
+    overflow-x: hidden;
+    z-index: 30;
+  }
+  .sidebar-brand,
+  .sidebar.collapsed .sidebar-brand {
+    width: 100%;
+    min-height: 66px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    padding: 0;
+  }
+  .sidebar .logo { display: none; }
+  .sidebar .brand-mark { display: block; line-height: 1; }
+  .sidebar-toggle,
+  .sidebar.collapsed .sidebar-toggle { width: 32px; height: 32px; flex-basis: 32px; font-size: 23px; }
+  .sidebar nav,
+  .sidebar.collapsed nav {
+    display: flex;
+    width: 100%;
+    max-width: none;
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+  }
+  .sidebar .nav-group-label { display: none; }
+  .sidebar nav a,
+  .sidebar .link-btn,
+  .sidebar .sidebar-item { min-height: 44px; justify-content: center; gap: 0; padding: 9px 5px; }
+  .sidebar .nav-label { display: none; }
+  .sidebar .nav-icon { width: 28px; flex-basis: 28px; font-size: 19px; }
+  .sidebar .logout { margin: auto 0 0; }
+
+  .sidebar:not(.collapsed) {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(280px, 82vw);
+    min-width: 0;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    align-items: stretch;
+    padding: 14px;
+    overflow-y: auto;
+    overflow-x: visible;
+    box-shadow: 12px 0 30px rgba(20, 18, 16, .2);
+    z-index: 40;
+  }
+  .sidebar:not(.collapsed) .sidebar-brand { min-height: 58px; flex-direction: row; justify-content: space-between; gap: 8px; padding: 0 5px; }
+  .sidebar:not(.collapsed) .logo { display: block; width: 112px; }
+  .sidebar:not(.collapsed) .brand-mark { display: none; }
+  .sidebar:not(.collapsed) nav { display: flex; align-items: stretch; gap: 2px; }
+  .sidebar:not(.collapsed) .nav-group-label { display: block; padding: 0 12px 7px; }
+  .sidebar:not(.collapsed) .nav-group-spaced { margin-top: 14px; }
+  .sidebar:not(.collapsed) nav a,
+  .sidebar:not(.collapsed) .link-btn,
+  .sidebar:not(.collapsed) .sidebar-item { min-height: 42px; justify-content: flex-start; gap: 12px; padding: 9px 12px; }
+  .sidebar:not(.collapsed) .nav-label { display: inline; }
+  .sidebar:not(.collapsed) .nav-icon { width: 20px; flex-basis: 20px; }
+  .sidebar:not(.collapsed) .logout { margin: 18px 0 0; }
+  .sidebar-backdrop:not([hidden]) { display: block; position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: rgba(20, 18, 16, .48); z-index: 35; }
   .content { padding: 22px 18px 40px; }
   h1 { font-size: 32px; }
   .admin-intro { align-items: flex-start; flex-direction: column; margin-top: 24px; }
@@ -272,15 +335,6 @@ th { color: var(--stone); font-weight: 500; font-size: 13px; }
 }
 
 @media (max-width: 520px) {
-  .sidebar:not(.collapsed) { flex-direction: column; align-items: stretch; gap: 12px; }
-  .sidebar:not(.collapsed) .sidebar-brand { width: 100%; align-self: auto; }
-  .sidebar:not(.collapsed) nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; width: 100%; max-width: none; }
-  .sidebar:not(.collapsed) .nav-group-label { padding: 8px 10px 2px; }
-  .sidebar:not(.collapsed) .nav-group-spaced { margin-top: 6px; }
-  .sidebar:not(.collapsed) .logout { margin: 4px 0 0; }
-  .sidebar:not(.collapsed) nav a, .sidebar:not(.collapsed) .link-btn, .sidebar:not(.collapsed) .sidebar-item { min-height: 42px; padding: 8px 10px; }
-  .sidebar.collapsed { align-items: center; }
-  .sidebar.collapsed nav { display: none; }
   .content { padding: 18px 14px 30px; }
   .topbar { gap: 10px; margin-bottom: 20px; font-size: 13px; }
   .topbar > span:first-child { min-width: 0; overflow-wrap: anywhere; }
