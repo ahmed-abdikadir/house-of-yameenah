@@ -4,32 +4,121 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="${title} + ' · House of Yameenah'">House of Yameenah</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=DM+Mono:wght@400;500&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<header class="site-header">
-  <a class="header-logo" th:href="${isAdmin} ? @{/admin/dashboard} : @{/staff/dashboard}" aria-label="House of Yameenah overview">
-    <img th:src="@{/img/logo.png}" alt="House of Yameenah">
-  </a>
-  <div class="header-right">
-    <div class="account-meta">
-      <span>Welcome, <strong th:text="${currentUser}">user</strong></span>
-      <span class="role-tag" th:text="${isAdmin} ? 'Admin' : 'Staff'">Staff</span>
+<div class="shell">
+  <aside class="sidebar" id="app-sidebar">
+    <div class="sidebar-brand">
+      <img class="logo" th:src="@{/img/logo.png}" alt="House of Yameenah">
+      <span class="brand-mark" aria-hidden="true">Y</span>
+      <button class="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="app-sidebar">
+        <span aria-hidden="true">‹</span>
+      </button>
     </div>
-    <nav class="header-nav" aria-label="Main navigation">
+    <nav>
+      <p class="nav-group-label">Workspace</p>
       <a th:href="${isAdmin} ? @{/admin/dashboard} : @{/staff/dashboard}"
-         th:classappend="${active == 'overview'} ? 'active' : ''">Overview</a>
-      <form th:action="@{/logout}" method="post">
-        <button type="submit">Log out</button>
+         th:classappend="${active == 'overview'} ? 'active' : ''" title="Overview">
+        <span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Overview</span>
+      </a>
+      <a th:href="@{/dashboard#customers}" title="Customers">
+        <span class="nav-icon" aria-hidden="true">♙</span><span class="nav-label">Customers</span>
+      </a>
+      <span th:if="${isAdmin}" class="sidebar-item unavailable" title="Staff monitoring page is not available yet" aria-disabled="true">
+        <span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label">Staff monitoring</span>
+      </span>
+      <span th:if="${isAdmin}" class="sidebar-item unavailable" title="Inventory page is not available yet" aria-disabled="true">
+        <span class="nav-icon" aria-hidden="true">▧</span><span class="nav-label">Inventory</span>
+      </span>
+      <span th:if="${isAdmin}" class="sidebar-item unavailable" title="Products page is not available yet" aria-disabled="true">
+        <span class="nav-icon" aria-hidden="true">◇</span><span class="nav-label">Products</span>
+      </span>
+
+      <p class="nav-group-label nav-group-spaced">Studio</p>
+      <a th:href="@{/dashboard#orders}" title="Orders and queues">
+        <span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Orders and queues</span>
+      </a>
+      <a th:href="@{/dashboard#on-hold}" title="On hold">
+        <span class="nav-icon" aria-hidden="true">◇</span><span class="nav-label">On hold</span>
+      </a>
+      <a th:href="@{/dashboard#appointments}" title="Appointment tracking">
+        <span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label">Appointment tracking</span>
+      </a>
+      <span class="sidebar-item unavailable" title="Appointment booking page is not available yet" aria-disabled="true">
+        <span class="nav-icon" aria-hidden="true">＋</span><span class="nav-label">Book appointment</span>
+      </span>
+
+      <p th:if="${isAdmin}" class="nav-group-label nav-group-spaced">Account</p>
+      <span th:if="${isAdmin}" class="sidebar-item unavailable" title="Password change page is not available yet" aria-disabled="true">
+        <span class="nav-icon" aria-hidden="true">⚿</span><span class="nav-label">Change password</span>
+      </span>
+      <form th:action="@{/logout}" method="post" class="logout">
+        <button type="submit" class="link-btn" title="Log out">
+          <span class="nav-icon" aria-hidden="true">↗</span><span class="nav-label">Log out</span>
+        </button>
       </form>
     </nav>
-  </div>
-</header>
-<main class="content">
-  <div th:replace="${content}"></div>
-</main>
+  </aside>
+
+  <main class="content">
+    <header class="topbar">
+      <span>Welcome, <strong th:text="${currentUser}">user</strong></span>
+      <span class="role-tag" th:text="${isAdmin} ? 'Admin' : 'Staff'">Staff</span>
+    </header>
+    <div th:replace="${content}"></div>
+  </main>
+</div>
+<button class="sidebar-backdrop" type="button" aria-label="Close navigation" hidden></button>
+<script>
+  (() => {
+    const sidebar = document.getElementById('app-sidebar');
+    const toggle = sidebar?.querySelector('.sidebar-toggle');
+    const backdrop = document.querySelector('.sidebar-backdrop');
+    const mobileQuery = window.matchMedia('(max-width: 860px)');
+    if (!sidebar || !toggle) return;
+
+    const syncMobileDrawer = () => {
+      const open = mobileQuery.matches && !sidebar.classList.contains('collapsed');
+      document.body.classList.toggle('sidebar-mobile-open', open);
+      if (backdrop) backdrop.hidden = !open;
+    };
+
+    const setCollapsed = (collapsed) => {
+      sidebar.classList.toggle('collapsed', collapsed);
+      toggle.setAttribute('aria-expanded', String(!collapsed));
+      toggle.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+      toggle.querySelector('span').textContent = collapsed ? '›' : '‹';
+      syncMobileDrawer();
+    };
+
+    try {
+      const savedState = localStorage.getItem('yameenah-sidebar-collapsed');
+      setCollapsed(mobileQuery.matches || savedState === 'true');
+    }
+    catch (_) { setCollapsed(false); }
+
+    toggle.addEventListener('click', () => {
+      const collapsed = !sidebar.classList.contains('collapsed');
+      setCollapsed(collapsed);
+      try { localStorage.setItem('yameenah-sidebar-collapsed', String(collapsed)); }
+      catch (_) { /* Sidebar still works when storage is unavailable. */ }
+    });
+
+    backdrop?.addEventListener('click', () => setCollapsed(true));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && mobileQuery.matches && !sidebar.classList.contains('collapsed')) {
+        setCollapsed(true);
+      }
+    });
+    mobileQuery.addEventListener('change', syncMobileDrawer);
+    sidebar.querySelectorAll('nav a').forEach((link) => {
+      link.addEventListener('click', () => {
+        if (mobileQuery.matches) setCollapsed(true);
+      });
+    });
+  })();
+</script>
 </body>
 </html>
