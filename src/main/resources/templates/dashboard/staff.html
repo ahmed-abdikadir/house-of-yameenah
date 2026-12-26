@@ -17,6 +17,7 @@
   <div class="grid-2">
     <section id="appointments" class="card">
       <h2>Appointment tracking</h2>
+      <div class="table-wrap">
       <table>
         <thead><tr><th>Time</th><th>Customer</th><th>Service</th><th>Status</th></tr></thead>
         <tbody>
@@ -30,10 +31,12 @@
           <tr th:if="${#lists.isEmpty(todayAppointments)}"><td colspan="4" class="muted">No appointments today.</td></tr>
         </tbody>
       </table>
+      </div>
     </section>
 
     <section id="orders" class="card">
       <h2>Orders &amp; queue</h2>
+      <div class="table-wrap">
       <table>
         <thead><tr><th>Customer</th><th>Item</th><th>Status</th></tr></thead>
         <tbody>
@@ -46,6 +49,7 @@
           <tr th:if="${#lists.isEmpty(recentOrders)}"><td colspan="3" class="muted">No orders yet.</td></tr>
         </tbody>
       </table>
+      </div>
     </section>
   </div>
 </div>
