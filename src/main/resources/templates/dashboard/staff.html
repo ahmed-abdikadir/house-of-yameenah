@@ -2,55 +2,111 @@
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/layout :: layout('Today', 'overview', ~{::#page})}">
 <body>
-<div id="page">
-  <div class="page-head">
-    <h1>Today</h1>
-  </div>
+<div id="page" class="atelier-page staff-dashboard">
+  <header class="studio-masthead">
+    <div class="masthead-copy">
+      <p class="eyebrow">House of Yameenah <span>/</span> Studio daybook</p>
+      <h1>Today’s work<span>.</span></h1>
+      <p class="masthead-note">Your schedule and the work moving through the studio.</p>
+    </div>
+    <div class="date-stamp" aria-label="Today">
+      <span class="stamp-label">Today</span>
+      <strong th:text="${#temporals.format(today, 'dd')}">26</strong>
+      <span th:text="${#temporals.format(today, 'MMMM yyyy')}">December 2026</span>
+    </div>
+  </header>
 
-  <div class="stats">
-    <div class="card stat"><span>Appointments today</span><strong th:text="${#lists.size(todayAppointments)}">0</strong></div>
-    <div class="card stat"><span>Orders in queue</span><strong th:text="${queued}">0</strong></div>
-    <div id="on-hold" class="card stat"><span>On hold</span><strong th:text="${#lists.size(onHold)}">0</strong></div>
-    <div id="customers" class="card stat"><span>Customers</span><strong th:text="${customerCount}">0</strong></div>
-  </div>
+  <section class="metric-ribbon" aria-label="Studio summary">
+    <div class="ribbon-metric">
+      <span>Appointments</span>
+      <strong th:text="${#lists.size(todayAppointments)}">0</strong>
+      <small>scheduled today</small>
+    </div>
+    <div id="customers" class="ribbon-metric">
+      <span>Customers</span>
+      <strong th:text="${customerCount}">0</strong>
+      <small>on record</small>
+    </div>
+    <div class="ribbon-metric">
+      <span>In the queue</span>
+      <strong th:text="${queued}">0</strong>
+      <small>orders to follow</small>
+    </div>
+    <div id="on-hold" class="ribbon-metric">
+      <span>On hold</span>
+      <strong th:text="${#lists.size(onHold)}">0</strong>
+      <small>need attention</small>
+    </div>
+  </section>
 
-  <div class="grid-2">
-    <section id="appointments" class="card">
-      <h2>Appointment tracking</h2>
+  <div class="workbench-grid staff-workbench">
+    <section id="appointments" class="workbench-section appointment-ledger">
+      <div class="workbench-heading">
+        <div>
+          <p class="eyebrow">01 <span>/</span> Today’s schedule</p>
+          <h2>Appointments</h2>
+        </div>
+        <span class="section-count" th:text="${#temporals.format(today, 'EEEE, dd MMMM')}">Today</span>
+      </div>
       <div class="table-wrap">
-      <table>
-        <thead><tr><th>Time</th><th>Customer</th><th>Service</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr th:each="a : ${todayAppointments}">
-            <td th:text="${#temporals.format(a.appointmentTime, 'HH:mm')}">09:00</td>
-            <td th:text="${a.customer.name}">Customer</td>
-            <td th:text="${a.serviceName}">Service</td>
-            <td><span class="badge ok" th:if="${a.status == 'COMPLETED'}">Done</span>
-                <span class="badge" th:unless="${a.status == 'COMPLETED'}">Booked</span></td>
-          </tr>
-          <tr th:if="${#lists.isEmpty(todayAppointments)}"><td colspan="4" class="muted">No appointments today.</td></tr>
-        </tbody>
-      </table>
+        <table>
+          <thead><tr><th>Time</th><th>Customer</th><th>Service</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr th:each="a : ${todayAppointments}">
+              <td class="time-cell" th:text="${#temporals.format(a.appointmentTime, 'HH:mm')}">09:00</td>
+              <td class="name-cell" th:text="${a.customer.name}">Customer</td>
+              <td th:text="${a.serviceName}">Service</td>
+              <td><span class="badge ok" th:if="${a.status == 'COMPLETED'}">Complete</span>
+                  <span class="badge" th:unless="${a.status == 'COMPLETED'}">Booked</span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(todayAppointments)}"><td colspan="4" class="empty-state">There’s room in today’s schedule.</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <section id="orders" class="card">
-      <h2>Orders &amp; queue</h2>
-      <div class="table-wrap">
-      <table>
-        <thead><tr><th>Customer</th><th>Item</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr th:each="o : ${recentOrders}">
-            <td th:text="${o.customer.name}">Customer</td>
-            <td th:text="${o.description}">Item</td>
-            <td><span class="badge hold" th:if="${o.status.name() == 'ON_HOLD'}">On hold</span>
-                <span class="badge" th:unless="${o.status.name() == 'ON_HOLD'}" th:text="${o.status.label}">Queued</span></td>
-          </tr>
-          <tr th:if="${#lists.isEmpty(recentOrders)}"><td colspan="3" class="muted">No orders yet.</td></tr>
-        </tbody>
-      </table>
-      </div>
-    </section>
+    <aside class="studio-side-notes">
+      <section id="orders" class="workbench-section order-sheet">
+        <div class="workbench-heading compact-heading">
+          <div>
+            <p class="eyebrow">02 <span>/</span> Workroom</p>
+            <h2>Order queue</h2>
+          </div>
+          <span class="section-count" th:text="${queued}">0</span>
+        </div>
+        <div class="order-list">
+          <article class="order-line" th:each="o : ${recentOrders}">
+            <div class="order-copy">
+              <strong th:text="${o.customer.name}">Customer</strong>
+              <span th:text="${o.description}">Order details</span>
+            </div>
+            <span class="badge" th:if="${o.status.name() != 'ON_HOLD'}" th:text="${o.status.label}">Queued</span>
+            <span class="badge hold" th:if="${o.status.name() == 'ON_HOLD'}">On hold</span>
+          </article>
+          <p class="empty-state" th:if="${#lists.isEmpty(recentOrders)}">The queue is clear.</p>
+        </div>
+      </section>
+
+      <section id="hold-list" class="workbench-section hold-sheet">
+        <div class="workbench-heading compact-heading">
+          <div>
+            <p class="eyebrow">03 <span>/</span> Attention</p>
+            <h2>On hold</h2>
+          </div>
+          <span class="section-count" th:text="${#lists.size(onHold)}">0</span>
+        </div>
+        <div class="order-list">
+          <article class="order-line" th:each="o : ${onHold}">
+            <div class="order-copy">
+              <strong th:text="${o.customer.name}">Customer</strong>
+              <span th:text="${o.description}">Order details</span>
+            </div>
+            <span class="badge hold" th:text="${o.status.label}">On hold</span>
+          </article>
+          <p class="empty-state" th:if="${#lists.isEmpty(onHold)}">Nothing needs attention here.</p>
+        </div>
+      </section>
+    </aside>
   </div>
 </div>
 </body>
